@@ -133,7 +133,7 @@ def test_detail_shows_score_ranked_teams_indicators_and_enemies_without_mutation
     ):
         assert value in text
     assert all(value.name in text for value in model.current.enemies)
-    assert "akef-cards" in text and "endfield-cards" in text and "UID 123" in text
+    assert "endfield-cards" in text and "akef-cards" not in text and "UID 123" in text
     assert [run.id for run in parts.ordered_runs(model.current)] == ["run-0", "run-1", "run-2", "run-3"]
     assert all(0 <= x < w and 0 <= y and y + h <= bottom for _, x, y, h, w, bottom in drawn)
     assert source.tobytes() == pixels and model.model_dump() == before

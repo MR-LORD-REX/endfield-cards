@@ -91,23 +91,27 @@ def test_public_profile_zero_to_eight_supplied_entries(count, variant, player, d
     assert len(pages) == 1
     assert any("No characters supplied" in value for value in text) is (count == 0)
     assert sum("UID game-one" in value for value in text) >= len(pages)
+    assert text.count("akef-cards") == len(pages) and "endfield-cards" not in text
     close_pages(pages)
 
 
-def test_owner_profile_paginates_all_owned_entries(player, drawn_text):
+@pytest.mark.parametrize("variant", SIZE_BY_VARIANT)
+def test_owner_profile_paginates_all_owned_entries(variant, player, drawn_text):
     model = PlayerCard(
         player=player,
         characters=[make_character(player, i) for i in range(17)],
         source_scope="owner",
         roster_complete=True,
     )
-    pages = profile.render(model, context_for(model))
+    pages = profile.render(model, context_for(model), variant=variant)
     names = [entry[0] for entry in drawn_text if entry[0].startswith("Operator ")]
     expected = [f"Operator {i}" for i in range(17)]
     assert names[:17] == expected
     assert set(names) == set(expected)
     assert any("17 supplied" in entry[0] for entry in drawn_text)
     assert len(pages) == 3
+    text = [entry[0] for entry in drawn_text]
+    assert text.count("akef-cards") == len(pages) and "endfield-cards" not in text
     close_pages(pages)
 
 
@@ -131,11 +135,15 @@ def test_character_variants_keep_actual_max_level_and_optional_missing_state(
     assert "67/80" in text
     assert "Unavailable" in text
     assert "UID game-one" in text
+    copyright = "endfield-cards" if variant == "portrait" else "akef-cards"
+    other_copyright = "akef-cards" if variant == "portrait" else "endfield-cards"
+    assert copyright in text and other_copyright not in text
     page.close()
     iterator.close()
 
 
-def test_profile_keeps_current_sdk_exploration_counters(player, drawn_text):
+@pytest.mark.parametrize("variant", SIZE_BY_VARIANT)
+def test_profile_keeps_current_sdk_exploration_counters(variant, player, drawn_text):
     model = PlayerCard(
         player=player,
         regions=[
@@ -150,9 +158,10 @@ def test_profile_keeps_current_sdk_exploration_counters(player, drawn_text):
             )
         ],
     )
-    pages = profile.render(model, context_for(model), details=True)
+    pages = profile.render(model, context_for(model), variant=variant, details=True)
     text = "\n".join(entry[0] for entry in drawn_text)
     assert "Area supplied" in text and "Dataloggers" in text and "13" in text and "17" in text
+    assert text.count("akef-cards") == len(pages) and "endfield-cards" not in text
     close_pages(pages)
 
 
@@ -213,8 +222,9 @@ def rich_character(player):
     )
 
 
-def test_character_detail_retains_every_supported_source_section(rich_character, drawn_text):
-    pages = character.render(rich_character, context_for(rich_character), variant="field", details=True)
+@pytest.mark.parametrize("variant", CHARACTER_SIZES)
+def test_character_detail_retains_every_supported_source_section(variant, rich_character, drawn_text):
+    pages = character.render(rich_character, context_for(rich_character), variant=variant, details=True)
     assert len(pages) > 1
     text = "\n".join(entry[0] for entry in drawn_text)
     for marker in (
@@ -233,7 +243,12 @@ def test_character_detail_retains_every_supported_source_section(rich_character,
         "Tactical description marker",
     ):
         assert marker in text
-    assert all(page.width <= 1920 and page.height <= 1100 for page in pages)
+    copyright = "endfield-cards" if variant == "portrait" else "akef-cards"
+    other_copyright = "akef-cards" if variant == "portrait" else "endfield-cards"
+    assert text.count(copyright) == len(pages) and other_copyright not in text
+    assert pages[0].size == CHARACTER_SIZES[variant]
+    detail_size = (1100, 1700) if variant == "portrait" else (1600, 1100)
+    assert all(page.size == detail_size for page in pages[1:])
     close_pages(pages)
 
 

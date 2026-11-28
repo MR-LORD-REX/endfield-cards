@@ -87,7 +87,7 @@ def test_actual_contract_info_art_and_overflow_are_preserved(variant, drawn):
         for value in ["Test Operation", "17", "3 attempts", "99 / 7", "3 / 5", "0 / 2", "Medal Lv 2 · Plated"]
     )
     assert all(enemy.name in text for enemy in model.current.enemies)
-    assert "akef-cards" in text and "endfield-cards" in text and "UID 123" in text
+    assert "endfield-cards" in text and "akef-cards" not in text and "UID 123" in text
     assert all(0 <= x < width and 0 <= y and y + height <= bottom for _, x, y, height, width, bottom in drawn)
     assert source.tobytes() == pixels and model.model_dump() == before
     assert model.current.missions[0].current == 99

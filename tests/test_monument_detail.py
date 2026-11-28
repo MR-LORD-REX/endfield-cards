@@ -103,7 +103,7 @@ def test_six_stage_board_retains_times_names_and_source_art_without_mutation(var
     assert "01:02.25" in text and "01:11.50" in text
     assert "Cleared" in text and "Not cleared" in text
     assert "HARD CLEAR TEAM" in text and "NORMAL TEAM" in text
-    assert "akef-cards" in text and "endfield-cards" in text and "UID 1234567890" in text
+    assert "endfield-cards" in text and "akef-cards" not in text and "UID 1234567890" in text
     assert all(0 <= y and y + height <= bottom for _, _, y, height, bottom in drawn)
     assert model.model_dump() == original
     assert pixels == {url: image.tobytes() for url, image in assets.items()}
@@ -208,8 +208,9 @@ def test_only_large_selected_stage_sets_paginate_in_source_order(variant, drawn)
     assert len(pages) == 2
     names = [value for value, *_ in drawn if "Observed stage" in value]
     assert names == [f"{index + 1:02d}  Observed stage {index + 1}" for index in range(7)]
-    assert "01 / 02" in "\n".join(value for value, *_ in drawn)
-    assert "02 / 02" in "\n".join(value for value, *_ in drawn)
+    text = "\n".join(value for value, *_ in drawn)
+    assert "01 / 02" not in text and "02 / 02" not in text
+    assert text.count("endfield-cards") == len(pages)
     for page in pages:
         page.close()
 

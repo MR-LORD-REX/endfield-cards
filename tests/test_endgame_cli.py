@@ -20,6 +20,7 @@ from skport.games.endfield.models import (
 
 from endfield_cards.adapters.skport import context_for
 from endfield_cards.models import CardResult, OwnerIdentity
+from endfield_cards.utils.copyright import BOTH, OTHER, OWN
 from endfield_cards.utils.drawing import PageCanvas
 
 
@@ -249,7 +250,17 @@ async def test_detailed_sdk_endpoints_are_read_once_and_normalized_with_owned_ro
     assert calls == ["resolve", "monument", "resolve", "contract"]
 
 
-def test_every_footer_keeps_owners_and_page_numbers_without_source_timestamps(monkeypatch):
+def test_footer_copyright_constants():
+    assert BOTH == "akef-card endfield-cards"
+    assert OWN == "endfield-cards"
+    assert OTHER == "akef-cards"
+
+
+@pytest.mark.parametrize("copyright", [BOTH, OWN, OTHER])
+@pytest.mark.parametrize("width", [1100, 1600, 1920])
+def test_every_footer_keeps_owners_with_right_aligned_credit_and_no_page_numbers(
+    monkeypatch, copyright, width
+):
     model = profile()
     context = replace(
         context_for(model),
@@ -257,19 +268,31 @@ def test_every_footer_keeps_owners_and_page_numbers_without_source_timestamps(mo
         display_timezone="Asia/Kolkata",
         comparison_owner=OwnerIdentity("Second Owner", "98765"),
     )
-    canvas = PageCanvas("Footer", context)
+    canvas = PageCanvas("Footer", context, size=(width, 1000), copyright=copyright)
     output = []
     original = PageCanvas.text
 
     def capture(self, x, y, value, **options):
-        output.append(str(value))
+        output.append((str(value), x, y))
         return original(self, x, y, value, **options)
 
     monkeypatch.setattr(PageCanvas, "text", capture)
     canvas.finish(2, 7)
-    drawn = "\n".join(output)
+    drawn = "\n".join(value for value, _, _ in output)
     assert "Main Owner" in drawn and "Second Owner" in drawn
     assert "UID 123456" in drawn and "UID 98765" in drawn
-    assert "akef-cards · endfield-cards" in drawn and "02 / 07" in drawn
+    assert [value for value, _, _ in output] == [
+        "Main Owner",
+        "UID 123456",
+        "Second Owner",
+        "UID 98765",
+        copyright,
+    ]
+    assert "02 / 07" not in drawn and "01 / 01" not in drawn
+    _, x, y = output[-1]
+    font = canvas.fonts.get(20, locale=context.locale, text=copyright)
+    _, top, right, bottom = font.getbbox(copyright)
+    assert x + right == canvas.width - 24
+    assert canvas.height - 66 <= y + top < y + bottom <= canvas.height
     assert "2026" not in drawn and "UTC" not in drawn and "IST" not in drawn
     canvas.image.close()

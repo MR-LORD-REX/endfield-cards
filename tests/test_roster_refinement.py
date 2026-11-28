@@ -105,7 +105,7 @@ def test_normal_full_rosters_keep_every_operator_on_one_image(count, variant, ow
         f"Operator {index}" for index in range(count)
     ]
     assert "Owned Account" in values and any("UID 1234567890" in value for value in values)
-    assert any("akef-cards" in value and "endfield-cards" in value for value in values)
+    assert "endfield-cards" in values and "akef-cards" not in values
     assert any("Complete" in value for value in values)
     assert all(
         0 <= x < width and 0 <= y and y + height <= bottom for _, x, y, height, width, bottom in text_log

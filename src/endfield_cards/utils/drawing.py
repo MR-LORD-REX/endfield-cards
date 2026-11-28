@@ -9,6 +9,7 @@ from endfield_cards.assets.manifest import resource_path
 from endfield_cards.errors import AssetError
 from endfield_cards.i18n import t
 from endfield_cards.models import Artwork, RenderContext
+from endfield_cards.utils.copyright import OWN
 
 STAT_ICONS = {
     1: "MaxHp",
@@ -87,8 +88,10 @@ class PageCanvas:
         size: tuple[int, int] = (1600, 1000),
         assets: dict[str, Image.Image] | None = None,
         header: bool = True,
+        copyright: str = OWN,
     ) -> None:
         self.context = context
+        self.copyright = copyright
         self.dark = dark
         self.width, self.height = size
         self.background = "#181B20" if dark else "#F2F1EC"
@@ -260,9 +263,15 @@ class PageCanvas:
             self.text(
                 x, y + 32, f"UID {owner.game_uid}", size=16, fill="#CDD2DA", width=cell - 24, max_lines=1
             )
-        self.text(self.width - 446, y + 9, "akef-cards · endfield-cards", size=20, fill="#FFC800")
-        meta = f"{page:02d} / {pages:02d}"
-        self.text(self.width - 446, y + 38, meta, size=13, fill="#A0A5AF", width=400, max_lines=1)
+        font = self.fonts.get(20, locale=self.context.locale, text=self.copyright)
+        _, top, right, bottom = font.getbbox(self.copyright)
+        self.text(
+            self.width - 24 - right,
+            y + (66 - (bottom - top)) // 2 - top,
+            self.copyright,
+            size=20,
+            fill="#FFC800",
+        )
         return self.image
 
 

@@ -6,6 +6,7 @@ from typing import Any
 from PIL import Image
 
 from endfield_cards.models import Artwork
+from endfield_cards.utils.copyright import OTHER
 from endfield_cards.utils.drawing import PageCanvas
 from endfield_cards.utils.images import gradient_alpha
 
@@ -54,7 +55,9 @@ def render(
     """Keep the reference's left statistics, central hero and right equipment stacks."""
     from endfield_cards.utils.blending import draw_character_art, paint_background
 
-    canvas = _TerminalCanvas("Character", context, dark=True, size=SIZE, assets=assets, header=False)
+    canvas = _TerminalCanvas(
+        "Character", context, dark=True, size=SIZE, assets=assets, header=False, copyright=OTHER
+    )
     canvas.background = "#13161C"
     canvas.panel_color = "#20252E"
     canvas.line = "#444C58"

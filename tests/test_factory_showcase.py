@@ -109,7 +109,7 @@ def test_factory_keeps_industry_and_dijiang_on_one_board_without_any_exploration
         member.name in values for room in model.cabins for member in room.crew
     )
     assert all(post.name in values for region in model.regions for post in region.settlements)
-    assert "akef-cards" in values and "endfield-cards" in values
+    assert "endfield-cards" in values and "akef-cards" not in values
     assert all(0 <= x < width and 0 <= y and y + height <= bottom for _, x, y, height, width, bottom in drawn)
     assert model.model_dump() == original
     assert pixels == {url: image.tobytes() for url, image in assets.items()}
@@ -144,7 +144,8 @@ def test_large_industry_and_cabin_collections_stream_bounded_continuations(drawn
     values = "\n".join(value for value, *_ in drawn)
     assert all(post.name in values for region in model.regions for post in region.settlements)
     assert all(member.name in values for room in model.cabins for member in room.crew)
-    assert "01 / 03" in values and "03 / 03" in values
+    assert "01 / 03" not in values and "03 / 03" not in values
+    assert values.count("endfield-cards") == len(pages)
     for page in pages:
         page.close()
 

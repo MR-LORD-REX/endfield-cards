@@ -6,6 +6,7 @@ from typing import Any
 from PIL import Image
 
 from endfield_cards.utils.blending import draw_character_art, paint_background
+from endfield_cards.utils.copyright import OTHER
 from endfield_cards.utils.drawing import PageCanvas
 
 from .components import draw_equipment, draw_identity, draw_skills, draw_stats, draw_talents, draw_weapon
@@ -21,7 +22,7 @@ def render(
     pages: int = 1,
     **options: Any,
 ) -> Image.Image:
-    c = PageCanvas("Character", context, size=(1600, 1400), assets=assets, header=False)
+    c = PageCanvas("Character", context, size=(1600, 1400), assets=assets, header=False, copyright=OTHER)
     paint_background(c, model, assets, artwork, style="dossier")
     draw_character_art(c, model, (0, 10, 741, 1334), assets, artwork)
     draw_identity(c, model, 746, 35, 812)

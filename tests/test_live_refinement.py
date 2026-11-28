@@ -104,7 +104,7 @@ def test_live_is_one_card_with_all_observed_meters_icons_and_owner(variant, text
     )
     assert all(str(value) in drawn for value in (1000, 360, 23, 100, 3, 10, 17, 60, 200, 300))
     assert "Live Owner 1" in text(text_log) and "UID game-1" in text(text_log)
-    assert "akef-cards" in drawn and "endfield-cards" in drawn
+    assert "endfield-cards" in drawn and "akef-cards" not in drawn
     assert "player.sanity" in icons and "player.daily" in icons
     assert all(
         0 <= x < width and 0 <= y and y + height <= bottom for _, x, y, height, width, bottom in text_log

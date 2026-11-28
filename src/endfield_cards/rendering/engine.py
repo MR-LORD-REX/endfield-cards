@@ -272,8 +272,8 @@ class RenderEngine:
     ) -> AsyncIterator[CardResult]:
         """Yield encoded pages; heavy families draw each page as it is requested.
 
-        Streaming results use pages=0 (unknown until exhaustion). The embedded
-        footer uses the template's planned total. Close an abandoned iterator.
+        Streaming results use pages=0 (unknown until exhaustion). Page numbers
+        are retained in result metadata. Close an abandoned iterator.
         """
         self._check_open()
         family, variant, _ = pick(family, variant)

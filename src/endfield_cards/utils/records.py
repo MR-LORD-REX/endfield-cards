@@ -12,6 +12,7 @@ from PIL import Image, ImageOps
 
 from endfield_cards.adapters.skport import image_url
 from endfield_cards.assets.fonts import FontManager
+from endfield_cards.utils.copyright import OWN
 from endfield_cards.utils.drawing import PageCanvas
 
 _fonts = FontManager()
@@ -212,13 +213,16 @@ def iter_records(
     columns: int = 2,
     page_offset: int = 0,
     total_pages: int | None = None,
+    copyright: str = OWN,
 ) -> Iterator[Image.Image]:
     """Draw one bounded page at a time using lightweight, measured layout metadata."""
     pages = plan_records(context, records, size=size, columns=columns)
     column_width = (size[0] - 112 - 24 * (columns - 1)) // columns
     line_height = 32
     for page, blocks in enumerate(pages, 1):
-        canvas = PageCanvas(title, context, dark=variant == "dark", size=size, assets=assets)
+        canvas = PageCanvas(
+            title, context, dark=variant == "dark", size=size, assets=assets, copyright=copyright
+        )
         for record, title_lines, lines, images, continued, x, y, block_height in blocks:
             canvas.panel((x, y, x + column_width, y + block_height))
             tx = x + 24

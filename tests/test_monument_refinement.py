@@ -103,7 +103,7 @@ def test_full_monument_is_one_image_with_all_stage_names_and_source_icons(varian
     assert "Fastest clear 01:02.25" in text and "ACTIVE" in text
     assert "Lv 8" not in text
     assert "Monument Owner" in text and "UID 4572346170" in text
-    assert "akef-cards" in text and "endfield-cards" in text
+    assert "endfield-cards" in text and "akef-cards" not in text
     assert all(image_url in images.requested for image_url in parts.urls(model))
     assert all(0 <= x < width and 0 <= y and y + height <= bottom for _, x, y, height, width, bottom in drawn)
     assert model.model_dump() == originals

@@ -8,6 +8,7 @@ from PIL import Image
 
 from endfield_cards.adapters.skport import image_url, validate_owner
 from endfield_cards.errors import UnsupportedVariantError
+from endfield_cards.utils.copyright import OTHER
 from endfield_cards.utils.records import iter_records, record_page_count
 
 from ._shared import SIZE_BY_VARIANT, detail_records, medal_url
@@ -61,6 +62,7 @@ def iter_render(
             size=(1600, 1100),
             page_offset=len(groups),
             total_pages=total,
+            copyright=OTHER,
         )
 
 

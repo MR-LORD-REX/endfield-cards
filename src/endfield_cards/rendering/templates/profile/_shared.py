@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw
 
 from endfield_cards.adapters.skport import image_url
 from endfield_cards.models import RenderContext
+from endfield_cards.utils.copyright import OTHER
 from endfield_cards.utils.drawing import ELEMENT_COLORS, PageCanvas, element_key
 from endfield_cards.utils.images import composite_fitted, fitted, gradient_alpha, masked, shape_mask
 from endfield_cards.utils.records import Record, stamp
@@ -24,6 +25,7 @@ def new_canvas(context: RenderContext, variant: str, assets: dict | None = None)
         size=SIZE_BY_VARIANT[variant],
         assets=assets,
         header=False,
+        copyright=OTHER,
     )
     if variant == "operations":
         canvas.background, canvas.panel_color, canvas.line = "#14171D", "#22262E", "#3B424D"

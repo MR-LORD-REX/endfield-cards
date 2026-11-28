@@ -20,6 +20,16 @@ result = await cards.character_card(skport_id, name="Zhuang Fangyi", template=3)
 
 Pulls and Wiki are [unavailable](../guides/errors.md). Their reserved template numbers do not make the methods renderable.
 
+## Footer credits
+
+All Profile templates and Character templates `1`, `2`, and `3` show `akef-cards`.
+Character template `4` and all other cards show `endfield-cards`.
+These credits also apply to optional detail pages. The shared `BOTH`, `OWN`, and
+`OTHER` constants are defined in `endfield_cards.utils.copyright`.
+
+Credits align to the right edge with a small inset. Page counters are omitted from
+card images; page numbers remain available in the result metadata.
+
 ## Discover templates
 
 ```python

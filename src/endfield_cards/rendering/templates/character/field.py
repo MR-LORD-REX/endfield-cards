@@ -6,6 +6,7 @@ from typing import Any
 from PIL import Image
 
 from endfield_cards.utils.blending import draw_character_art, paint_background
+from endfield_cards.utils.copyright import OTHER
 from endfield_cards.utils.drawing import PageCanvas
 from endfield_cards.utils.images import gradient_alpha
 
@@ -22,7 +23,9 @@ def render(
     pages: int = 1,
     **options: Any,
 ) -> Image.Image:
-    c = PageCanvas("Character", context, dark=True, size=(1920, 1000), assets=assets, header=False)
+    c = PageCanvas(
+        "Character", context, dark=True, size=(1920, 1000), assets=assets, header=False, copyright=OTHER
+    )
     paint_background(c, model, assets, artwork, style="field")
     draw_character_art(c, model, (496, 100, 1370, 934), assets, artwork)
     identity_veil = Image.new("RGBA", (736, 224), "#161D26")

@@ -80,7 +80,7 @@ def test_ordinary_two_region_board_fits_one_card_and_keeps_all_area_counts(varia
             assert all(parts.counter_text(counter) in text for counter in area.counters)
     assert all(name in text for name in NAMES)
     assert "Factory-only" not in text and "Dijiang" not in text and "99999" not in text
-    assert "akef-cards" in text and "endfield-cards" in text and "UID game" in text
+    assert "endfield-cards" in text and "akef-cards" not in text and "UID game" in text
     assert all(0 <= y and y + height <= page_height for _, _, y, height, _, page_height in drawn)
     assert model.model_dump() == original
     pages[0].close()
@@ -95,7 +95,8 @@ def test_large_area_collections_paginate_without_losing_source_order(variant, dr
     assert all(area.name in text for area in model.regions[0].areas)
     area_labels = [value for value, *_ in drawn if value[:2].isdigit() and "Area 0-" in value]
     assert area_labels == [f"{index + 1:02d}  Area 0-{index}" for index in range(80)]
-    assert f"01 / {len(pages):02d}" in text and f"{len(pages):02d} / {len(pages):02d}" in text
+    assert f"01 / {len(pages):02d}" not in text and f"{len(pages):02d} / {len(pages):02d}" not in text
+    assert text.count("endfield-cards") == len(pages)
     for page in pages:
         page.close()
 

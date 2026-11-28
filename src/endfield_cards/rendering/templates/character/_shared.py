@@ -9,6 +9,7 @@ from PIL import Image
 from endfield_cards.adapters.skport import image_url
 from endfield_cards.models import Artwork
 from endfield_cards.utils.blending import hero_url
+from endfield_cards.utils.copyright import OTHER, OWN
 from endfield_cards.utils.records import (
     Record,
     append_model_text,
@@ -193,6 +194,7 @@ def iter_render(
         columns=1 if variant == "portrait" else 2,
         page_offset=1,
         total_pages=total,
+        copyright=OWN if variant == "portrait" else OTHER,
     )
 
 

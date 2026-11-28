@@ -250,7 +250,7 @@ def test_concise_comparison_preserves_both_real_builds_and_partial_gear(variant,
     assert "First Set" in text and "Second Set" in text and "3/3" in text
     assert "DEF —" in text and "9/9" in text and "113" in text
     assert "INT · Main" in text and "AGI · Sub" in text
-    assert "akef-cards" in text and "endfield-cards" in text
+    assert "endfield-cards" in text and "akef-cards" not in text
     assert "ahead" not in text.casefold() and "winner" not in text.casefold()
     assert all(
         0 <= x < width and 0 <= y and y + height <= bottom for _, x, y, height, width, bottom in text_log
