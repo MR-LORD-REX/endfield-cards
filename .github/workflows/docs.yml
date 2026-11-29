@@ -6,6 +6,8 @@ on:
     paths:
       - 'docs/**'
       - 'examples/output/**'
+      - 'tools/build_docs.mjs'
+      - 'tests/test_docs.mjs'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -30,11 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Stage documentation and card previews
-        run: |
-          mkdir -p _site/examples
-          cp -a docs/. _site/
-          cp -a examples/output _site/examples/output
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify documentation build
+        run: node --test tests/test_docs.mjs
+      - name: Build searchable documentation and card previews
+        run: node tools/build_docs.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

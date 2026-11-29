@@ -1,6 +1,6 @@
-# Card gallery
+# Endfield card gallery: character builds and showcases
 
-Preview all **25 implemented templates**. Each image is a generated example; its caption identifies the card type and numeric template. Open an image to inspect the full PNG.
+Preview all **25 implemented Arknights: Endfield card templates**, including character build showcases, player profiles, operator comparisons, rosters, and account progress cards. Each image is a generated example; its caption identifies the card type and numeric template. Open an image to inspect the full PNG.
 
 Create these cards with [EF_Cards](reference/client.md), or start with the [quickstart](getting-started/quickstart.md). Profile and character previews use public data; All Characters shows an authenticated owner's collection. Pulls and Wiki are not implemented.
 

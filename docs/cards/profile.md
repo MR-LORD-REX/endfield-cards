@@ -1,6 +1,6 @@
-# Profile cards
+# Endfield profile cards and character showcases
 
-Show a player's identity, progression, medals, and exposed character showcase.
+Generate an **Arknights: Endfield profile card** showing a player's identity, progression, medals, and exposed character showcase. Choose one of three profile templates, then use the returned operator list to create individual [character build cards](character.md).
 
 ```python
 result = await cards.profile_card(skport_id, template=1)

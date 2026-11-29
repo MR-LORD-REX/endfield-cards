@@ -1,6 +1,7 @@
 import { sections, pages } from "./navigation.js";
 
 const baseURL = new URL("../../", import.meta.url);
+const staticSite = document.documentElement.hasAttribute("data-static-docs");
 const elements = Object.fromEntries([
   "navigation", "article", "breadcrumb", "reading-time", "page-pagination", "source-link",
   "table-of-contents", "menu-toggle", "sidebar-backdrop", "theme-toggle", "search-trigger",
@@ -20,10 +21,19 @@ let searchNavigated = false;
 let toastTimer;
 
 function routeURL(page, section = "") {
+  if (staticSite) {
+    const target = new URL(page.id === "overview" ? "./" : `${page.id}/`, baseURL);
+    target.hash = section;
+    return target.href;
+  }
   return `#/${page.id}${section ? `?section=${encodeURIComponent(section)}` : ""}`;
 }
 
 function readRoute() {
+  if (staticSite && !location.hash.startsWith("#/")) {
+    const path = decodeURIComponent(location.pathname.slice(baseURL.pathname.length)).replace(/(?:\/index\.html|index\.html|\/)$/, "");
+    return { id: path || "overview", section: decodeURIComponent(location.hash.slice(1)) };
+  }
   if (!location.hash || location.hash === "#" || location.hash === "#/") return { id: "overview", section: "" };
   if (!location.hash.startsWith("#/")) return { id: currentPage?.id || "overview", section: location.hash.slice(1) };
   const [id, query = ""] = location.hash.slice(2).split("?", 2);
@@ -31,6 +41,7 @@ function readRoute() {
 }
 
 function buildNavigation() {
+  elements.navigation.replaceChildren();
   for (const section of sections) {
     const group = document.createElement("div");
     group.className = "nav-section";
@@ -119,13 +130,13 @@ function enhanceHeadings(page) {
 function contentURL(href, sourceURL) {
   // Keep repository previews available when Pages omits examples/output.
   const preview = href.match(/^(?:\.{1,2}\/)*examples\/output\/(.+)$/);
-  return preview
+  return preview && !staticSite
     ? new URL(preview[1], "https://raw.githubusercontent.com/MR-LORD-REX/endfield-cards/main/examples/output/")
     : new URL(href, sourceURL);
 }
 
 function rewriteLinks(page) {
-  const sourceURL = new URL(page.path, baseURL);
+  const sourceURL = new URL(staticSite ? routeURL(page) : page.path, baseURL);
   for (const link of elements.article.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href");
     if (!href || href.startsWith("#/")) continue;
@@ -302,7 +313,7 @@ function renderError(title, message, retry = false) {
     panel.append(button);
   } else {
     const link = document.createElement("a");
-    link.href = "#/overview";
+    link.href = routeURL(pageById.get("overview"));
     link.textContent = "Return to the overview →";
     panel.append(link);
   }
@@ -332,6 +343,10 @@ async function renderRoute(force = false, focus = false) {
   const route = readRoute();
   const page = pageById.get(route.id);
   const generation = ++renderGeneration;
+  if (staticSite && location.hash.startsWith("#/") && page) {
+    location.replace(routeURL(page, route.section));
+    return;
+  }
   closeMenu(false);
   for (const link of elements.navigation.querySelectorAll("a")) {
     if (link.dataset.page === page?.id) link.setAttribute("aria-current", "page");
@@ -348,23 +363,28 @@ async function renderRoute(force = false, focus = false) {
     return;
   }
   if (currentPage?.id === page.id && !force) { scrollToSection(route.section, focus); return; }
+  const prerendered = staticSite && elements.article.dataset.page === page.id && !force;
   currentPage = null;
-  renderLoading();
+  if (!prerendered) renderLoading();
   elements.breadcrumb.textContent = `${page.section} / ${page.title}`;
   elements["source-link"].href = new URL(page.path, baseURL).href;
   elements["source-link"].hidden = false;
   try {
-    const markdown = await loadDocument(page);
-    if (generation !== renderGeneration) return;
-    if (!window.marked || !window.DOMPurify) throw new Error("The Markdown renderer could not load. Refresh the page to try again.");
-    elements.article.innerHTML = window.DOMPurify.sanitize(window.marked.parse(markdown, { gfm: true }));
+    let readingTime = Number(elements.article.dataset.readingTime) || 1;
+    if (!prerendered) {
+      const markdown = await loadDocument(page);
+      if (generation !== renderGeneration) return;
+      if (!window.marked || !window.DOMPurify) throw new Error("The Markdown renderer could not load. Refresh the page to try again.");
+      elements.article.innerHTML = window.DOMPurify.sanitize(window.marked.parse(markdown, { gfm: true }));
+      readingTime = Math.max(1, Math.ceil(plainText(markdown).split(/\s+/).length / 200));
+    }
     const title = enhanceHeadings(page);
     rewriteLinks(page);
     enhancePreviews(page);
     enhanceCode();
     buildPagination(page);
-    elements["reading-time"].textContent = `${Math.max(1, Math.ceil(plainText(markdown).split(/\s+/).length / 200))} min read`;
-    document.title = `${title} · endfield-cards`;
+    elements["reading-time"].textContent = `${readingTime} min read`;
+    document.title = page.seoTitle || `${title} · endfield-cards`;
     document.querySelector('meta[name="description"]').content = page.description;
     currentPage = page;
     elements.article.setAttribute("aria-busy", "false");

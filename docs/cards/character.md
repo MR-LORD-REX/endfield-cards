@@ -1,6 +1,8 @@
-# Character cards
+# Endfield character build cards and showcases
 
-Create an operator showcase with artwork, stats, skills, weapon, essence, equipment, and talents.
+Generate a shareable **Arknights: Endfield character build card** from a player's existing operator data. Each showcase brings together artwork, stats, skills, weapon, essence, equipment, and talents. Choose from four templates and export the image from Python.
+
+## Create a character showcase in Python
 
 ```python
 result = await cards.character_card(
@@ -18,18 +20,22 @@ The result contains a `CharacterBuild` in `.model`; `.info` is `None`. White wea
 
 Use `art=` for [custom artwork](../guides/artwork.md). `details=True` appends supplementary build records.
 
+## Related Endfield cards
+
+Use a [profile card](profile.md) to find a player's showcased characters, a [build comparison card](compare.md) to compare the same operator across accounts, or an [all-character roster card](roster.md) for your authenticated collection. The [gallery](../gallery.md) shows examples of every implemented template.
+
 ## Template 1
 
-![Character — template 1](../../examples/output/character/1.png)
+![Arknights Endfield character build showcase — template 1](../../examples/output/character/1.png)
 
 ## Template 2
 
-![Character — template 2](../../examples/output/character/2.png)
+![Arknights Endfield character build showcase — template 2](../../examples/output/character/2.png)
 
 ## Template 3
 
-![Character — template 3](../../examples/output/character/3.png)
+![Arknights Endfield character build showcase — template 3](../../examples/output/character/3.png)
 
 ## Template 4
 
-![Character — template 4](../../examples/output/character/4.png)
+![Arknights Endfield character build showcase — template 4](../../examples/output/character/4.png)

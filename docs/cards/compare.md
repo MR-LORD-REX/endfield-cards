@@ -1,6 +1,6 @@
-# Compare cards
+# Endfield character build comparison cards
 
-Compare the same operator across two public profiles, including stats, skills, weapon, essence, equipment, and talents.
+Create an **Arknights: Endfield build comparison card** for the same operator across two public profiles. Compare character stats, skills, weapon, essence, equipment, and talents in one shareable image generated with Python.
 
 ```python
 result = await cards.compare_card(

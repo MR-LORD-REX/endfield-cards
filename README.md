@@ -1,6 +1,6 @@
 # endfield-cards
 
-Async Endfield image cards powered by [skport-py](https://mr-lord-rex.github.io/skport-py/).
+Generate Arknights: Endfield character build cards, operator showcases, profiles, comparisons, and progress images with async Python, powered by [skport-py](https://mr-lord-rex.github.io/skport-py/).
 Use `EF_Cards` to fetch data, choose a numeric template, and receive the card and its source model. Requires Python 3.11+.
 
 ```console
@@ -25,7 +25,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-[Documentation](https://mr-lord-rex.github.io/endfield-cards/) · [Card gallery](https://mr-lord-rex.github.io/endfield-cards/#/gallery) · [Examples](examples/)
+[Documentation](https://mr-lord-rex.github.io/endfield-cards/) · [Card gallery](https://mr-lord-rex.github.io/endfield-cards/gallery/) · [Examples](examples/)
 
 For [SKPORT IDs and profile privacy](https://mr-lord-rex.github.io/skport-py/#/guides/skport-id-and-privacy)
 and [account tokens](https://mr-lord-rex.github.io/skport-py/#/getting-started/account-tokens), follow the skport-py documentation.
